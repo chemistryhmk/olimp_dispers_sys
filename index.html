@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Колоїдний Діагностичний Сендбокс</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top, #0f172a, #020617);
+        }
+        .code-font {
+            font-family: 'Fira Mono', monospace;
+        }
+        .soft-glow {
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
+        }
+        /* Custom scrollbar for beautiful layout */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800/80 bg-slate-950/60 backdrop-blur px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-xl shadow-lg">🔬</div>
+            <div>
+                <h1 class="font-bold text-base md:text-lg text-slate-200 tracking-wide">COLLOID DIAGNOSTICS</h1>
+                <span class="text-xs text-slate-500 block">Миттєвий зворотний зв'язок | Карта ментальних моделей | 9 клас</span>
+            </div>
+        </div>
+        <div class="text-xs bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 text-slate-400">
+            Режим: <span class="text-indigo-400 font-semibold">Навчальний сендбокс</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-6 w-full max-w-7xl mx-auto">
+        <div class="w-full bg-slate-900/20 border border-slate-800/60 rounded-3xl p-5 md:p-8 backdrop-blur-lg soft-glow relative overflow-hidden">
+            
+            <!-- Background gradients -->
+            <div class="absolute -top-32 -left-32 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-32 -right-32 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- SCREEN 1: WELCOME SCREEN -->
+            <div id="screen-welcome" class="space-y-6 text-center max-w-2xl mx-auto py-8">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-semibold uppercase tracking-wider border border-indigo-500/20">
+                        <span>Гейміфіковане навчання</span>
+                    </div>
+                    <h2 class="text-2xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">Ласкаво просимо, досліднику!</h2>
+                    <p class="text-slate-400 text-sm md:text-base leading-relaxed">
+                        Цей симулятор допоможе перевірити твою інтуїцію та знання з колоїдної хімії. Будуй міцели, аналізуй явища та отримуй <strong>миттєвий інтерактивний розбір</strong> кожного кроку. Наприкінці ми сформуємо твій індивідуальний профіль знань.
+                    </p>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="changeScreen('screen-welcome', 'screen-theory')" class="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transform transition active:scale-98 duration-150">
+                        Увійти в лабораторію 🚀
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: THEORY & INTUITION (4 SCENARIOS) -->
+            <div id="screen-theory" class="hidden space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-xs text-indigo-400 font-semibold uppercase tracking-wider">Етап 1 із 3</span>
+                        <h3 class="text-lg md:text-xl font-bold text-white">Хімічна інтуїція та явища</h3>
+                    </div>
+                    <span class="text-xs text-slate-500">Крок <span id="theory-step-counter">1</span>/4</span>
+                </div>
+
+                <!-- Scenario Container -->
+                <div id="theory-question-box" class="space-y-6">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+
+                <!-- Immediate Feedback Panel for Theory -->
+                <div id="theory-explanation-box" class="hidden p-4 rounded-2xl border transition duration-300">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+
+                <div class="flex justify-between items-center pt-6 border-t border-slate-800/60">
+                    <div class="text-xs text-slate-500 italic">Обери варіант, щоб дізнатися наукове пояснення.</div>
+                    <button id="btn-next-theory" disabled onclick="nextTheoryQuestion()" class="px-5 py-2.5 bg-slate-800 text-slate-500 font-bold rounded-xl cursor-not-allowed transition duration-150">
+                        Далі ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: MICELLE SANDBOX CONSTRUCTOR -->
+            <div id="screen-constructor" class="hidden space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-xs text-indigo-400 font-semibold uppercase tracking-wider">Етап 2 із 3</span>
+                        <h3 class="text-lg md:text-xl font-bold text-white">Конструктор міцели (Сендбокс)</h3>
+                    </div>
+                    <span class="text-xs text-slate-500">Шарів додано: <span id="sandbox-layers-count">0</span>/4</span>
+                </div>
+
+                <div class="p-4 bg-slate-950/40 border border-slate-800/80 rounded-2xl text-xs md:text-sm text-slate-400 space-y-2">
+                    <p>
+                        <strong>Реакція:</strong> До розчину калій йодиду (<span class="math text-amber-500">KI</span>) поступово додають розчин аргентум нітрату (<span class="math text-amber-500">AgNO₃</span>), причому <strong>аргентум нітрат знаходиться у надлишку</strong>. Утворився осад <span class="math text-slate-300">AgI</span>.
+                    </p>
+                    <p class="text-indigo-300">
+                        Збери колоїдну міцелу <strong>зсередини назовні</strong> (від внутрішнього нейтрального ядра до найвіддаленіших дифузійних шарів).
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2 items-start">
+                    <!-- Sandbox Interactive Visualizer -->
+                    <div class="lg:col-span-6 bg-slate-950/80 border border-slate-800 rounded-3xl h-72 md:h-80 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                        <div id="sandbox-visual-canvas" class="relative w-56 h-56 flex items-center justify-center">
+                            <div class="text-slate-500 text-xs" id="sandbox-placeholder-text">Міцела порожня. Додай перший шар праворуч.</div>
+                        </div>
+                        <div class="absolute bottom-3 text-[10px] text-slate-500 font-mono tracking-wider" id="sandbox-formula-preview">
+                            Побудована послідовність: [ порожньо ]
+                        </div>
+                    </div>
+
+                    <!-- Sandbox Controller & Immediate Live Feedback -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <h4 class="font-bold text-sm text-slate-300">Обери компоненти для послідовного нашарування:</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="sandbox-options-container">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Live Sandbox Validation Feedback -->
+                        <div id="sandbox-live-feedback" class="hidden p-4 rounded-xl border text-xs md:text-sm space-y-1 transition duration-150">
+                            <!-- Filled dynamically after user clicks a component -->
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button onclick="clearSandbox()" class="flex-1 py-2.5 border border-slate-800 hover:bg-slate-900 text-slate-400 rounded-xl text-xs transition font-semibold">
+                                🔄 Очистити конструктор
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-800/60">
+                    <div class="text-xs text-slate-500">Система покаже твою міцелу в будь-якому випадку, прокоментувавши помилки.</div>
+                    <button id="btn-to-coagulation" disabled onclick="changeScreen('screen-constructor', 'screen-coagulation')" class="px-5 py-2.5 bg-slate-800 text-slate-500 font-bold rounded-xl cursor-not-allowed transition duration-150">
+                        До етапу 3 ➡️
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: COAGULATION EXPERIMENT -->
+            <div id="screen-coagulation" class="hidden space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-800/80 pb-4">
+                    <div>
+                        <span class="text-xs text-indigo-400 font-semibold uppercase tracking-wider">Етап 3 із 3</span>
+                        <h3 class="text-lg md:text-xl font-bold text-white">Керування стабільністю (Коагуляція)</h3>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-950/20 border border-indigo-900/40 p-4 rounded-2xl text-xs md:text-sm text-indigo-200">
+                    Уяви, що в результаті іншого синтезу було отримано <strong>позитивно заряджений золь</strong>. Нам необхідно змусити колоїдні частинки злипнутися і випасти в осад. Проведи свій уявний експеримент.
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Coagulation Question 1 -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-slate-200">1. Яка саме складова частина доданого електроліту безпосередньо викличе процес осадження?</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="coag-q1-options">
+                            <button onclick="selectCoagQ1('anion', this)" class="p-3 bg-slate-950/40 hover:bg-slate-800/40 border border-slate-800 hover:border-slate-700 text-left rounded-xl transition text-xs md:text-sm">
+                                <span class="text-indigo-400 font-bold block mb-1">Аніон</span> (негативний іон)
+                            </button>
+                            <button onclick="selectCoagQ1('cation', this)" class="p-3 bg-slate-950/40 hover:bg-slate-800/40 border border-slate-800 hover:border-slate-700 text-left rounded-xl transition text-xs md:text-sm">
+                                <span class="text-emerald-400 font-bold block mb-1">Катіон</span> (позитивний іон)
+                            </button>
+                            <button onclick="selectCoagQ1('both', this)" class="p-3 bg-slate-950/40 hover:bg-slate-800/40 border border-slate-800 hover:border-slate-700 text-left rounded-xl transition text-xs md:text-sm">
+                                <span class="text-amber-400 font-bold block mb-1">Обидва іони</span> одночасно
+                            </button>
+                        </div>
+                        <!-- Live Feedback Q1 -->
+                        <div id="coag-q1-feedback" class="hidden p-4 rounded-xl border text-xs md:text-sm transition duration-150"></div>
+                    </div>
+
+                    <!-- Coagulation Question 2 -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-slate-200">2. Твій лаборант пропонує три солі. Яку сіль ти обереш як найефективнішу (знадобиться найменша кількість)?</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="coag-q2-options">
+                            <button onclick="selectCoagQ2('NaCl', this)" class="p-4 bg-slate-950/60 hover:bg-slate-800/40 border border-slate-800 text-left rounded-xl transition">
+                                <span class="text-xs text-slate-500 font-mono block mb-1">Сіль А</span>
+                                <span class="font-bold text-base text-white block">NaCl</span>
+                                <span class="text-[10px] text-slate-400 mt-1 block">Однозарядний аніон Cl⁻</span>
+                            </button>
+                            <button onclick="selectCoagQ2('Na2SO4', this)" class="p-4 bg-slate-950/60 hover:bg-slate-800/40 border border-slate-800 text-left rounded-xl transition">
+                                <span class="text-xs text-slate-500 font-mono block mb-1">Сіль Б</span>
+                                <span class="font-bold text-base text-white block">Na₂SO₄</span>
+                                <span class="text-[10px] text-slate-400 mt-1 block">Двозарядний аніон SO₄²⁻</span>
+                            </button>
+                            <button onclick="selectCoagQ2('Na3PO4', this)" class="p-4 bg-slate-950/60 hover:bg-slate-800/40 border border-slate-800 text-left rounded-xl transition">
+                                <span class="text-xs text-slate-500 font-mono block mb-1">Сіль В</span>
+                                <span class="font-bold text-base text-white block">Na₃PO₄</span>
+                                <span class="text-[10px] text-slate-400 mt-1 block">Тризарядний аніон PO₄³⁻</span>
+                            </button>
+                        </div>
+                        <!-- Live Feedback Q2 -->
+                        <div id="coag-q2-feedback" class="hidden p-4 rounded-xl border text-xs md:text-sm transition duration-150"></div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4 border-t border-slate-800/60">
+                    <button id="btn-finish-diagnostics" disabled onclick="generateDiagnosticReport()" class="px-6 py-3 bg-slate-800 text-slate-500 font-bold rounded-xl cursor-not-allowed transition duration-150">
+                        Завершити та побудувати карту знань 🏁
+                    </button>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: COMPREHENSIVE NON-JUDGMENTAL DIAGNOSIS -->
+            <div id="screen-results" class="hidden space-y-8">
+                <div class="text-center space-y-2">
+                    <span class="text-4xl">🗺️</span>
+                    <h3 class="text-2xl md:text-3xl font-black text-white">Діагностичний колоїдний портрет</h3>
+                    <p class="text-slate-400 text-xs md:text-sm">Аналіз розуміння концепцій без виставлення балів</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left column: Profile overview and Mind Model -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Dominant Mind Profile card -->
+                        <div class="bg-slate-950/40 border border-slate-800/80 rounded-2xl p-5 md:p-6 space-y-3">
+                            <span class="text-[10px] font-mono text-indigo-400 tracking-wider block">ПЕРЕВАЖНИЙ СТИЛЬ МИСЛЕННЯ</span>
+                            <h4 id="diag-style-title" class="text-xl md:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Аналіз...</h4>
+                            <p id="diag-style-desc" class="text-xs md:text-sm text-slate-300 leading-relaxed">Обробка результатів вашої унікальної побудови...</p>
+                        </div>
+
+                        <!-- Mind Model Analysis table/list -->
+                        <div class="bg-slate-950/40 border border-slate-800/80 rounded-2xl p-5 md:p-6 space-y-4">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Картування ментальних концепцій:</h5>
+                            <div class="space-y-3.5" id="diag-concepts-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right column: Sandboxed micelle structure review and recommendation -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- What student built -->
+                        <div class="bg-slate-950/40 border border-slate-800/80 rounded-2xl p-5 md:p-6 space-y-3">
+                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Аналіз побудованої тобою моделі міцели:</h5>
+                            <div class="flex justify-center py-2" id="results-canvas-static">
+                                <!-- Re-draw the visual static model -->
+                            </div>
+                            <div id="diag-constructor-critique" class="text-xs text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                Аналіз послідовності шарів...
+                            </div>
+                        </div>
+
+                        <!-- Recommendation for teacher and student -->
+                        <div class="bg-indigo-950/20 border border-indigo-500/20 rounded-2xl p-5 space-y-2.5">
+                            <h5 class="text-xs font-bold uppercase text-indigo-400 tracking-wider flex items-center gap-1.5">
+                                <span>🎯</span> Трамплін для першого заняття:
+                            </h5>
+                            <p id="diag-lesson-recom" class="text-xs md:text-sm text-slate-200 leading-relaxed">
+                                Завантаження персональних методичних порад...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4 border-t border-slate-800/60">
+                    <button onclick="location.reload()" class="w-full sm:w-auto px-6 py-3 border border-slate-800 hover:bg-slate-900 text-slate-300 font-bold rounded-xl transition duration-150 text-sm">
+                        🔄 Пройти заново
+                    </button>
+                    <button onclick="window.print()" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition duration-150 text-sm shadow-md shadow-indigo-600/10">
+                        🖨️ Роздрукувати звіт вчителю
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 bg-slate-950/40 px-6 py-4 text-center text-[10px] md:text-xs text-slate-500">
+        Діагностична платформа "Colloid Sandbox". Конструювання знань без стресу та оцінок. © 2026.
+    </footer>
+
+    <script>
+        // Diagnostic state variables
+        const state = {
+            theoryAnswers: [],
+            constructorSequence: [], // Stores ids of components as they add them
+            coagulationQ1: null,
+            coagulationQ2: null
+        };
+
+        const theoryScenarios = [
+            {
+                id: 1,
+                title: "Таємничий промінь у кімнаті",
+                text: "Чому сонячні промені стають чітко помітними ('світловими стовпами') у курній або задимленій кімнаті, але зовсім непомітні у чистому повітрі?",
+                options: [
+                    { id: "B", score_type: "chemical", text: "У повітрі відбувається швидка хімічна реакція між молекулами диму та фотонами світла з виділенням люмінесцентного газу." },
+                    { id: "A", score_type: "visual", text: "Частинки пилу і диму відбивають і розсіюють світлові хвилі своїми поверхнями, бо вони за розміром сумірні з довжиною світла." },
+                    { id: "C", score_type: "macro", text: "Світло стає видимим лише тоді, коли воно заломлюється крізь макроскопічні частинки, що падають на підлогу під силою гравітації." }
+                ],
+                explanation: {
+                    A: "✅ <strong>Чудово! Це правильне фізичне уявлення.</strong> Це явище називається ефектом Тіндаля (опалесценція). Розмір колоїдних частинок пилу й диму (1-100 нм) сумірний із довжиною хвилі видимого світла, що змушує світло огинати їх та розсіюватися в усіх напрямках, формуючи видимий промінь.",
+                    B: "❌ <strong>Не зовсім так.</strong> Хімічних реакцій між пилом і фотонами тут немає. Процес має суто фізичну (оптичну) природу.",
+                    C: "❌ <strong>Частково помилково.</strong> Великі макрочастинки справді відбивають світло (це звичайне відбиття, як від дзеркала), але утворення безперервного чіткого конуса променя характерне саме для дрібних частинок колоїдного розміру за рахунок дифракційного розсіювання."
+                }
+            },
+            {
+                id: 2,
+                title: "Конфлікт на поверхні кристалу",
+                text: "Уяви важкорозчинний осад срібло хлориду (AgCl). Навколо нього у розчині вільно рухається велика кількість іонів: Na⁺, NO₃⁻, Ag⁺, H⁺. Які іони, на твою думку, осад почне притягувати (адсорбувати) на свою поверхню найпершими?",
+                options: [
+                    { id: "B", score_type: "visual", text: "Іони натрію (Na⁺), тому що вони мають найвищу швидкість дивузії через свій малий іонний радіус." },
+                    { id: "C", score_type: "macro", text: "Він притягуватиме всі іони абсолютно однаково, створюючи хаотичний нейтральний шар навколо себе." },
+                    { id: "A", score_type: "chemical", text: "Іони срібла (Ag⁺), оскільки вони рідні для кристалічної ґратки AgCl і можуть легко добудувати її поверхню." }
+                ],
+                explanation: {
+                    A: "✅ <strong>Абсолютно правильно!</strong> Це знамените олімпіадне правило Панета-Фаянса. На поверхні мікрокристалу в першу чергу адсорбуються ті іони, які входять до його власного складу (споріднені) і здатні добудувати його кристалічну ґратку (в даному випадку іони срібла Ag⁺ або хлору Cl⁻).",
+                    B: "❌ <strong>Це поширена помилка.</strong> Швидкість дифузії та малий розмір не грають головної ролі. Адсорбція є суворо вибірковою (селективною) хімічною спорідненістю.",
+                    C: "❌ <strong>Ні, адсорбція вибіркова.</strong> Якби кристал притягував усі іони однаково, навколо нього ніколи б не виникло подвійного електричного шару, і стабільні колоїдні системи були б неможливими."
+                }
+            },
+            {
+                id: 3,
+                title: "Загадка вічної стійкості",
+                text: "Колоїдні розчини металів (наприклад, золь золота, отриманий ще Фарадеєм у XIX столітті) можуть зберігатися без випадіння в осад понад 150 років. Що тримає ці важкі металеві частинки у завислому стані?",
+                options: [
+                    { id: "B", score_type: "chemical", text: "Вони утримуються за рахунок безперервного випаровування та конденсації молекул води на поверхні золота." },
+                    { id: "A", score_type: "visual", text: "Усі частинки в одному колоїдному розчині мають однаковий за знаком електричний заряд і тому постійно відштовхуються одна від одної." },
+                    { id: "C", score_type: "macro", text: "Частинки золота настільки легкі за масою, що на них абсолютно не діє сила земного тяжіння (гравітація)." }
+                ],
+                explanation: {
+                    A: "✅ <strong>Блискуче! Це фундамент колоїдної стійкості.</strong> Оскільки всі гранули золю адсорбують однойменні потенціалвизначаючі іони, вони набувають однакового електричного заряду (наприклад, всі стають позитивними). Однойменні заряди відштовхуються, що заважає частинкам зіткнутися і злипнутися.",
+                    B: "❌ <strong>Ні.</strong> Процеси випаровування води жодним чином не стабілізують золото всередині розчину.",
+                    C: "❌ <strong>Фізично неможливо.</strong> На будь-яку матеріальну частинку діє гравітація. Проте сили броунівського руху та електростатичного відштовхування колоїдних частинок переважають силу тяжіння."
+                }
+            },
+            {
+                id: 4,
+                title: "Кулінарний колоїд",
+                text: "Яєчний білок є типовим колоїдним розчином. Коли ми варимо яйце, рідкий прозорий білок перетворюється на щільну білу масу, яка більше не розчиняється. Що відбулося з колоїдною системою з фізико-хімічної точки зору?",
+                options: [
+                    { id: "C", score_type: "visual", text: "Частинки білка змінили свій оптичний показник заломлення через заломлення світла гарячою водою." },
+                    { id: "B", score_type: "macro", text: "Вода повністю випарувалася з яйця крізь шкаралупу, залишивши сухий щільний залишок." },
+                    { id: "A", score_type: "chemical", text: "Відбулося злипання та укрупнення колоїдних білкових частинок під дією температури — коагуляція." }
+                ],
+                explanation: {
+                    A: "✅ <strong>Точно в ціль!</strong> Підвищення температури руйнує захисну гідратну оболонку білкових макромолекул та викликає їх денатурацію й подальше злипання (коагуляцію) у великі агрегати. Це класичний приклад незворотної коагуляції.",
+                    B: "❌ <strong>Ні, вода нікуди не зникає.</strong> Вода залишається всередині звареного білка, але вона виявляється механічно заблокованою всередині утвореної просторової гелевої сітки злиплих молекул.",
+                    C: "❌ <strong>Ні.</strong> Зміна кольору та агрегатного стану є наслідком зміни структури частинок (коагуляції), а не просто оптичним заломленням світла водою."
+                }
+            }
+        ];
+
+        const constructorComponents = [
+            { id: "ads", name: "Протиіони: (n-x) NO₃⁻", desc: "Іони нітрату, що адсорбуються безпосередньо біля ядра", bg: "bg-indigo-500/20 border-indigo-500/40 text-indigo-300" },
+            { id: "agg", name: "Агрегат: m AgI", desc: "Нейтральний зародок/мікрокристал важкорозчинного осаду", bg: "bg-slate-800 border-slate-600 text-slate-300" },
+            { id: "diff", name: "Протиіони: x NO₃⁻", desc: "Іони дифузійного шару, що вільно плавають ззовні", bg: "bg-teal-500/20 border-teal-500/40 text-teal-300" },
+            { id: "pvi", name: "ПВІ: n Ag⁺", desc: "Потенціалвизначаючі іони срібла з надлишку реагенту", bg: "bg-amber-500/20 border-amber-500/40 text-amber-300" }
+        ];
+
+        let currentTheoryIndex = 0;
+
+        window.onload = function() {
+            // Setup Constructor options
+            renderConstructorOptions();
+            // Start loading first theory question
+            renderTheoryQuestion();
+        };
+
+        function changeScreen(fromId, toId) {
+            document.getElementById(fromId).classList.add('hidden');
+            document.getElementById(toId).classList.remove('hidden');
+        }
+
+        function renderTheoryQuestion() {
+            const container = document.getElementById('theory-question-box');
+            const q = theoryScenarios[currentTheoryIndex];
+
+            // Hide explanation panel for the new question
+            document.getElementById('theory-explanation-box').classList.add('hidden');
+
+            document.getElementById('theory-step-counter').innerText = currentTheoryIndex + 1;
+
+            container.innerHTML = `
+                <div class="space-y-3">
+                    <h4 class="font-bold text-base text-slate-100 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                        <span>${q.title}</span>
+                    </h4>
+                    <p class="text-sm text-slate-400 leading-relaxed bg-slate-950/40 p-4 rounded-xl border border-slate-850">${q.text}</p>
+                </div>
+                <div class="space-y-2.5 pt-2" id="theory-options-list">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="selectTheoryOption('${opt.id}', '${opt.score_type}', this)" class="w-full p-4 bg-slate-950/20 hover:bg-slate-850/40 border border-slate-800 hover:border-slate-700 text-left rounded-xl transition text-xs md:text-sm flex items-start space-x-3">
+                            <span class="w-5 h-5 rounded-full border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-400 shrink-0 mt-0.5" id="opt-badge-${opt.id}">${idx + 1}</span>
+                            <span class="text-slate-300 leading-relaxed">${opt.text}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            // Reset next button state
+            const btn = document.getElementById('btn-next-theory');
+            btn.setAttribute('disabled', 'true');
+            btn.className = "px-5 py-2.5 bg-slate-800 text-slate-500 font-bold rounded-xl cursor-not-allowed transition duration-150";
+        }
+
+        function selectTheoryOption(id, scoreType, element) {
+            const q = theoryScenarios[currentTheoryIndex];
+            const explanationPanel = document.getElementById('theory-explanation-box');
+
+            // Reset styling for all option buttons
+            const buttons = document.getElementById('theory-options-list').children;
+            for (let btn of buttons) {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+                const b = btn.querySelector('span');
+                if (b) {
+                    b.classList.remove('border-indigo-500', 'bg-indigo-500', 'text-white');
+                    b.classList.add('border-slate-700', 'text-slate-400');
+                }
+            }
+
+            // Apply selected styling to current button
+            element.classList.add('border-indigo-500', 'bg-indigo-500/10');
+            const badge = element.querySelector(`#opt-badge-${id}`);
+            if (badge) {
+                badge.classList.remove('border-slate-700', 'text-slate-400');
+                badge.classList.add('border-indigo-500', 'bg-indigo-500', 'text-white');
+            }
+
+            // Save choice to diagnostic state
+            state.theoryAnswers[currentTheoryIndex] = { id, scoreType };
+
+            // Show immediate custom explanation depending on chosen option
+            explanationPanel.innerHTML = q.explanation[id];
+            explanationPanel.classList.remove('hidden');
+
+            if (id === 'A') {
+                explanationPanel.className = "p-4 rounded-2xl border border-emerald-500/30 bg-emerald-950/20 text-emerald-200 text-xs md:text-sm leading-relaxed";
+            } else {
+                explanationPanel.className = "p-4 rounded-2xl border border-amber-500/30 bg-amber-950/10 text-amber-200 text-xs md:text-sm leading-relaxed";
+            }
+
+            // Enable next question button
+            const nextBtn = document.getElementById('btn-next-theory');
+            nextBtn.removeAttribute('disabled');
+            nextBtn.className = "px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-500 transition duration-150 active:scale-95";
+        }
+
+        function nextTheoryQuestion() {
+            currentTheoryIndex++;
+            if (currentTheoryIndex < theoryScenarios.length) {
+                renderTheoryQuestion();
+            } else {
+                changeScreen('screen-theory', 'screen-constructor');
+            }
+        }
+
+        function renderConstructorOptions() {
+            const container = document.getElementById('sandbox-options-container');
+            container.innerHTML = constructorComponents.map(comp => `
+                <button onclick="addSandboxLayer('${comp.id}')" class="p-3 bg-slate-950/40 hover:bg-slate-850/30 border border-slate-800 text-left rounded-xl transition text-xs flex flex-col justify-between h-20 group">
+                    <span class="font-bold text-slate-200 group-hover:text-indigo-400 transition">${comp.name}</span>
+                    <span class="text-[10px] text-slate-500 font-light truncate w-full">${comp.desc}</span>
+                </button>
+            `).join('');
+        }
+
+        function addSandboxLayer(id) {
+            if (state.constructorSequence.length >= 4) return;
+            
+            // Prevent duplicate layers to keep diagnostics clean
+            if (state.constructorSequence.includes(id)) return;
+
+            state.constructorSequence.push(id);
+            document.getElementById('sandbox-layers-count').innerText = state.constructorSequence.length;
+
+            updateSandboxVisualizer();
+
+            // Analyze live feedback for the newly added layer
+            const feedbackPanel = document.getElementById('sandbox-live-feedback');
+            feedbackPanel.classList.remove('hidden');
+
+            const currentPos = state.constructorSequence.length - 1; // 0 to 3
+            const idealSequence = ['agg', 'pvi', 'ads', 'diff'];
+            
+            let htmlFeedback = "";
+            let isCorrectStep = (id === idealSequence[currentPos]);
+
+            if (isCorrectStep) {
+                feedbackPanel.className = "p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/10 text-emerald-200 text-xs md:text-sm space-y-1 transition duration-150";
+                if (id === 'agg') {
+                    htmlFeedback = "<strong>✅ Вірно! Шар 1 (Агрегат) встановлено.</strong> Будь-яка колоїдна міцела починається з нейтрального зародка — мікрокристалу осаду (m AgI), на якому будуть адсорбуватися наступні шари.";
+                } else if (id === 'pvi') {
+                    htmlFeedback = "<strong>✅ Вірно! Шар 2 (ПВІ) встановлено.</strong> Оскільки реагент AgNO₃ у надлишку, на поверхні агрегату адсорбуються іони срібла Ag⁺ (вони споріднені до кристалічної ґратки AgI). Вони надають ядру позитивного заряду.";
+                } else if (id === 'ads') {
+                    htmlFeedback = "<strong>✅ Вірно! Шар 3 (Адсорбційні протиіони) встановлено.</strong> Біля зарядженого ядра електростатичними силами міцно утримуються протиіони NO₃⁻ в кількості (n-x). Разом із ядром вони формують позитивну гранулу.";
+                } else if (id === 'diff') {
+                    htmlFeedback = "<strong>✅ Вірно! Шар 4 (Дифузійний шар) встановлено.</strong> Зовнішні протиіони NO₃⁻ в кількості х віддаляються від гранули внаслідок теплового руху, роблячи всю міцелу електронейтральною.";
+                }
+            } else {
+                feedbackPanel.className = "p-4 rounded-xl border border-amber-500/30 bg-amber-950/10 text-amber-200 text-xs md:text-sm space-y-1 transition duration-150";
+                if (id === 'agg') {
+                    htmlFeedback = "<strong>⚠️ Не зовсім за хімічною логікою.</strong> Ти додав нейтральний агрегат (ядро) не першим кроком. Пам'ятай: міцела завжди кристалізується навколо зародка осаду. Проте, давай поглянемо на твою модель!";
+                } else if (id === 'pvi') {
+                    htmlFeedback = "<strong>⚠️ Просторове зміщення.</strong> Ти додав потенціалвизначаючі іони (n Ag⁺) не на ту позицію. Вони повинні адсорбуватися безпосередньо на агрегаті, щоб наелектризувати його поверхню.";
+                } else if (id === 'ads') {
+                    htmlFeedback = "<strong>⚠️ Порушено порядок адсорбції.</strong> Протиіони адсорбційного шару мають приєднуватися лише після того, як ядро вже отримало свій заряд від ПВІ.";
+                } else if (id === 'diff') {
+                    htmlFeedback = "<strong>⚠️ Передчасна нейтралізація.</strong> Дифузійний шар знаходиться на самому краєчку міцели (зовні) через тепловий рух. Ставити його занадто глибоко — порушувати фізичну структуру подвійного електричного шару.";
+                }
+            }
+
+            feedbackPanel.innerHTML = htmlFeedback;
+
+            if (state.constructorSequence.length === 4) {
+                const nextBtn = document.getElementById('btn-to-coagulation');
+                nextBtn.removeAttribute('disabled');
+                nextBtn.className = "px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-500 transition duration-150 active:scale-95";
+            }
+        }
+
+        function clearSandbox() {
+            state.constructorSequence = [];
+            document.getElementById('sandbox-layers-count').innerText = "0";
+            
+            const visualCanvas = document.getElementById('sandbox-visual-canvas');
+            visualCanvas.innerHTML = `<div class="text-slate-500 text-xs" id="sandbox-placeholder-text">Міцела порожня. Додай перший шар праворуч.</div>`;
+            document.getElementById('sandbox-formula-preview').innerText = "Побудована послідовність: [ порожньо ]";
+
+            const feedbackPanel = document.getElementById('sandbox-live-feedback');
+            feedbackPanel.classList.add('hidden');
+            feedbackPanel.innerHTML = "";
+
+            const nextBtn = document.getElementById('btn-to-coagulation');
+            nextBtn.setAttribute('disabled', 'true');
+            nextBtn.className = "px-5 py-2.5 bg-slate-800 text-slate-500 font-bold rounded-xl cursor-not-allowed transition duration-150";
+        }
+
+        function updateSandboxVisualizer() {
+            const canvas = document.getElementById('sandbox-visual-canvas');
+            canvas.innerHTML = ""; // Clear placeholder
+
+            // Construct static visual preview
+            let htmlSvg = `<svg class="w-48 h-48" viewBox="0 0 100 100">`;
+
+            // Draw concentric layers based on student's sequence
+            // Inner to outer: index 0 to 3
+            state.constructorSequence.forEach((layerId, idx) => {
+                const radius = 12 + idx * 11;
+                if (layerId === 'agg') {
+                    htmlSvg += `<circle cx="50" cy="50" r="${radius}" fill="#475569" stroke="#334155" stroke-width="1"/>`;
+                    htmlSvg += `<text x="50" y="52" font-family="Arial" font-size="4" fill="white" text-anchor="middle" font-weight="bold">m AgI</text>`;
+                } else if (layerId === 'pvi') {
+                    htmlSvg += `<circle cx="50" cy="50" r="${radius}" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="1,1"/>`;
+                    htmlSvg += `<circle cx="50" cy="${50 - radius}" r="2" fill="#eab308"/>`;
+                    htmlSvg += `<circle cx="50" cy="${50 + radius}" r="2" fill="#eab308"/>`;
+                } else if (layerId === 'ads') {
+                    htmlSvg += `<circle cx="50" cy="50" r="${radius}" fill="none" stroke="#6366f1" stroke-width="1.5"/>`;
+                    htmlSvg += `<circle cx="${50 - radius * 0.7}" cy="${50 - radius * 0.7}" r="2" fill="#3b82f6"/>`;
+                    htmlSvg += `<circle cx="${50 + radius * 0.7}" cy="${50 + radius * 0.7}" r="2" fill="#3b82f6"/>`;
+                } else if (layerId === 'diff') {
+                    htmlSvg += `<circle cx="50" cy="50" r="${radius}" fill="none" stroke="#0ea5e9" stroke-width="1" stroke-dasharray="2,2"/>`;
+                    htmlSvg += `<circle cx="${50 - radius * 0.9}" cy="50" r="1.5" fill="#0ea5e9"/>`;
+                    htmlSvg += `<circle cx="${50 + radius * 0.9}" cy="50" r="1.5" fill="#0ea5e9"/>`;
+                }
+            });
+
+            htmlSvg += `</svg>`;
+            canvas.innerHTML = htmlSvg;
+
+            // Generate sequence preview text
+            const textSequence = state.constructorSequence.map(id => {
+                if (id === 'agg') return 'Агрегат';
+                if (id === 'pvi') return 'ПВІ';
+                if (id === 'ads') return 'Адсорбційні';
+                if (id === 'diff') return 'Дифузійні';
+            }).join(' ➔ ');
+
+            document.getElementById('sandbox-formula-preview').innerText = `Побудована послідовність: ${textSequence}`;
+        }
+
+        function selectCoagQ1(choice, element) {
+            state.coagulationQ1 = choice;
+            
+            // Toggle highlight for buttons
+            const buttons = document.getElementById('coag-q1-options').children;
+            for(let btn of buttons) {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            }
+            element.classList.add('border-indigo-500', 'bg-indigo-500/10');
+
+            // Interactive Live feedback
+            const feedback = document.getElementById('coag-q1-feedback');
+            feedback.classList.remove('hidden');
+
+            if (choice === 'anion') {
+                feedback.className = "p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-emerald-200 text-xs md:text-sm";
+                feedback.innerHTML = "<strong>✅ Абсолютно правильно!</strong> Оскільки гранули досліджуваного золю заряджені позитивно, вони будуть відштовхуватися одна від одної. Щоб зруйнувати систему та викликати злипання (коагуляцію), потрібен протиіон протилежного знаку — тобто негативно заряджений <strong>аніон</strong>, який компенсує та нейтралізує цей заряд.";
+            } else if (choice === 'cation') {
+                feedback.className = "p-4 rounded-xl border border-amber-500/30 bg-amber-950/10 text-amber-200 text-xs md:text-sm";
+                feedback.innerHTML = "<strong>❌ Не зовсім так.</strong> Катіон заряджений позитивно ($+$). Оскільки гранула золю також має позитивний заряд ($+$), вони будуть взаємно відштовхуватися за законом Кулона й не зможуть нейтралізувати заряд частинки.";
+            } else {
+                feedback.className = "p-4 rounded-xl border border-amber-500/30 bg-amber-950/10 text-amber-200 text-xs md:text-sm";
+                feedback.innerHTML = "<strong>⚠️ Частково правильно, але не оптимально.</strong> Обидва іони беруть участь у процесах розчину, але безпосереднім винуватцем стиснення подвійного електричного шару та коагуляції є саме протиіон — тобто <strong>аніон</strong>.";
+            }
+
+            checkCoagulationFinish();
+        }
+
+        function selectCoagQ2(choice, element) {
+            state.coagulationQ2 = choice;
+
+            // Toggle highlight
+            const buttons = document.getElementById('coag-q2-options').children;
+            for(let btn of buttons) {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            }
+            element.classList.add('border-indigo-500', 'bg-indigo-500/10');
+
+            // Interactive Live feedback
+            const feedback = document.getElementById('coag-q2-feedback');
+            feedback.classList.remove('hidden');
+
+            if (choice === 'Na3PO4') {
+                feedback.className = "p-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-emerald-200 text-xs md:text-sm";
+                feedback.innerHTML = "<strong>✅ Бездоганна олімпіадна логіка!</strong> Це закон Шульце-Гарді. Коагулююча здатність аніона колосально зростає із збільшенням його заряду. Оскільки фосфат-іон має найбільший негативний заряд ($PO_4^{3-}$), він нейтралізує позитивний золь у сотні разів краще за однозарядний хлорид-іон ($Cl^-$).";
+            } else if (choice === 'Na2SO4') {
+                feedback.className = "p-4 rounded-xl border border-amber-500/30 bg-amber-950/10 text-amber-200 text-xs md:text-sm";
+                feedback.innerHTML = "<strong>⚠️ Не зовсім оптимально.</strong> Натрій сульфат містить двозарядний сульфат-аніон ($SO_4^{2-}$). Він коагулює золь краще, ніж $NaCl$, але значно слабше, ніж тризарядний фосфат з третього варіанту. Подумай над зарядом аніона.";
+            } else {
+                feedback.className = "p-4 rounded-xl border border-amber-500/30 bg-amber-950/10 text-amber-200 text-xs md:text-sm";
+                feedback.innerHTML = "<strong>❌ Слабкий вибір.</strong> Натрій хлорид містить однозарядний хлорид-аніон ($Cl^-$). Згідно з правилом Шульце-Гарді, його коагулююча сила є найнижчою серед запропонованих варіантів, тому знадобиться величезна кількість солі.";
+            }
+
+            checkCoagulationFinish();
+        }
+
+        function checkCoagulationFinish() {
+            if (state.coagulationQ1 && state.coagulationQ2) {
+                const finishBtn = document.getElementById('btn-finish-diagnostics');
+                finishBtn.removeAttribute('disabled');
+                finishBtn.className = "px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-500 transition duration-150 active:scale-95 shadow-lg shadow-indigo-600/20";
+            }
+        }
+
+        function generateDiagnosticReport() {
+            changeScreen('screen-coagulation', 'screen-results');
+
+            // 1. Analyze dominant mind style
+            let scoreTypes = state.theoryAnswers.map(a => a.scoreType);
+            let counts = { visual: 0, chemical: 0, macro: 0 };
+            scoreTypes.forEach(t => counts[t] = (counts[t] || 0) + 1);
+
+            let dominantStyle = "chemical";
+            if (counts.visual > counts.chemical && counts.visual > counts.macro) dominantStyle = "visual";
+            if (counts.macro > counts.chemical && counts.macro > counts.visual) dominantStyle = "macro";
+
+            const styleTitle = document.getElementById('diag-style-title');
+            const styleDesc = document.getElementById('diag-style-desc');
+
+            if (dominantStyle === "chemical") {
+                styleTitle.innerText = "Хімік-теоретик (Мікромоделі) 🧪";
+                styleDesc.innerText = "Учень має виражену схильність мислити на рівні мікроструктур та хімічного зв'язку. Він намагається пояснити явища внутрішньою логікою молекул та іонів (наприклад, прагне добудувати кристалічну ґратку). Чудовий фундамент для класичної теоретичної олімпіадної підготовки.";
+            } else if (dominantStyle === "visual") {
+                styleTitle.innerText = "Візуальний фізик (Просторова логіка) 👁️";
+                styleDesc.innerText = "Учень краще сприймає фізичну та оптичну сторону процесів. Він мислить розмірами частинок, взаємодією хвиль та просторовим взаємним відштовхуванням. Для нього колоїди — це передусім динамічна кінетична система з оптичними властивостями.";
+            } else {
+                styleTitle.innerText = "Прагматичний макро-аналітик 🏗️";
+                styleDesc.innerText = "Учень мислить категоріями спостережуваних явищ макросвіту (випаровування, осадження, механічне розділення). Для нього важливо бачити очевидний результат та застосування явища. У навчанні варто частіше використовувати зв'язок теорії з реальним життям.";
+            }
+
+            // 2. Analyze the Sandboxed Micelle
+            const critiqueBox = document.getElementById('diag-constructor-critique');
+            const correctOrder = ['agg', 'pvi', 'ads', 'diff'];
+            let seq = state.constructorSequence;
+
+            // Generate Static Preview in the final screen
+            const staticCanvas = document.getElementById('results-canvas-static');
+            staticCanvas.innerHTML = document.getElementById('sandbox-visual-canvas').innerHTML;
+
+            let constructorFeedback = "";
+            let recommendation = "";
+
+            if (JSON.stringify(seq) === JSON.stringify(correctOrder)) {
+                constructorFeedback = "<strong>Ідеальна просторова модель!</strong> Ти безпомилково зібрав міцелу зсередини назовні: нейтральний агрегат ➔ ПВІ ➔ адсорбційний шар ➔ дифузійна оболонка. Ти чітко розумієш фізичну хімію формування колоїдних систем.";
+                recommendation += "<strong>Учень вже володіє базою будови міцел.</strong> Почніть перше заняття відразу з розрахунків товщини дифузійного шару, зміни ізоелектричної точки при варіюванні рН або розрахунку ізотерми адсорбції Гіббса. Не витрачайте час на прості схеми.";
+            } else {
+                // Pinpoint specific mistakes
+                let issues = [];
+                if (seq[0] !== 'agg') {
+                    issues.push("Агрегат (ядро осаду) поставлено не в самий центр. Учень не в повній мірі усвідомлює, що основою будь-якої колоїдної міцели є нейтральний макрокристалик важкорозчинної речовини, на якому все наростає.");
+                }
+                if (seq.indexOf('diff') < seq.indexOf('ads') && seq.includes('diff') && seq.includes('ads')) {
+                    issues.push("Дифузійний шар поставлено ближче до центру, ніж адсорбційний. Це свідчить про змішування понять міцно зв'язаних протиіонів та іонів, що вільно рухаються в дифузійній зоні.");
+                }
+                if (seq[3] !== 'diff' && seq.includes('diff')) {
+                    issues.push("Дифузійний шар не є зовнішньою оболонкою. Учень не враховує тепловий рух, який завжди виносить найслабше зв'язані іони на периферію.");
+                }
+
+                if (issues.length === 0) {
+                    constructorFeedback = "<strong>Модель зібрана оригінально.</strong> Всі компоненти присутні, але порушена сувора пошарова послідовність адсорбційних процесів. Це дуже часта помилка при першому знайомстві з мікросвітом.";
+                } else {
+                    constructorFeedback = `<strong>Аналіз конструктора:</strong><ul class="list-disc pl-4 mt-2 space-y-1">${issues.map(iss => `<li>${iss}</li>`).join('')}</ul>`;
+                }
+
+                recommendation += "<strong>Рекомендується почати з просторових макетів.</strong> На першому занятті розберіть будову міцели як 'цибулину', де кожен шар логічно випливає з попереднього. Намалюйте велику схему від руки разом із учнем.";
+            }
+
+            critiqueBox.innerHTML = constructorFeedback;
+
+            // 3. Analyze Coagulation & applied chemistry (Schulze-Hardy)
+            const conceptsContainer = document.getElementById('diag-concepts-list');
+            let q1Correct = (state.coagulationQ1 === 'anion');
+            let q2Correct = (state.coagulationQ2 === 'Na3PO4');
+
+            let q1StatusHtml = q1Correct 
+                ? `<div class="flex items-center justify-between p-3 bg-emerald-500/5 rounded-xl border border-emerald-500/20 text-xs text-emerald-400">
+                     <span>Нейтралізація заряду (Аніони викликають коагуляцію)</span>
+                     <span class="font-bold">Зрозуміло інтуїтивно</span>
+                   </div>`
+                : `<div class="flex items-center justify-between p-3 bg-amber-500/5 rounded-xl border border-amber-500/20 text-xs text-amber-400">
+                     <span>Нейтралізація заряду (Помилка в виборі знаку коагулятора)</span>
+                     <span class="font-bold">Потребує роз'яснення електростатики</span>
+                   </div>`;
+
+            let q2StatusHtml = q2Correct
+                ? `<div class="flex items-center justify-between p-3 bg-emerald-500/5 rounded-xl border border-emerald-500/20 text-xs text-emerald-400">
+                     <span>Правило Шульце-Гарді (Вплив заряду іона)</span>
+                     <span class="font-bold">Логіка заряду сформована</span>
+                   </div>`
+                : `<div class="flex items-center justify-between p-3 bg-amber-500/5 rounded-xl border border-amber-500/20 text-xs text-amber-400">
+                     <span>Правило Шульце-Гарді (Обрано не найефективнішу сіль)</span>
+                     <span class="font-bold">Потребує введення правила Шульце-Гарді</span>
+                   </div>`;
+
+            conceptsContainer.innerHTML = q1StatusHtml + q2StatusHtml;
+
+            // Final tuning of curriculum advice
+            if (!q1Correct || !q2Correct) {
+                recommendation += " Також обов'язково розберіть якісні завдання на правило Шульце-Гарді — покажіть, чому дво- та тризарядні іони набагато активніше руйнують стійкість колоїду, ніж однозарядні.";
+            } else {
+                recommendation += " Оскільки логіку Шульце-Гарді учень вхопив миттєво, запропонуйте йому кількісні задачі на розрахунок порогу коагуляції за різний час та змішування протилежно заряджених золів.";
+            }
+
+            document.getElementById('diag-lesson-recom').innerHTML = recommendation;
+        }
+    </script>
+</body>
+</html>
